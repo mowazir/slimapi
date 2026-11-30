@@ -8,7 +8,6 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use App\Repositories\ProductRepository;
 
-
 class Product
 {
 
@@ -29,6 +28,21 @@ class Product
 
     }
 
+    public function create(Request $request, Response $response) : Response
+    {
+        $body = $request->getParsedBody();
+
+        $id = $this->repository->create($body);
+
+        $body = json_encode([
+            'message' => 'Product created',
+            'id' => $id
+        ]);
+
+        $response->getBody()->write($body);
+
+        return $response;
+    }
 
 }
 
