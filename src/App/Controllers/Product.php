@@ -7,12 +7,18 @@ namespace App\Controllers;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use App\Repositories\ProductRepository;
+use Valitron\Validator;
 
 class Product
 {
 
-    public function __construct(private ProductRepository $repository)
+    public function __construct(private ProductRepository $repository,
+                                private Validator $validator)
     {
+        $this->validator->mapFieldsRules([
+            'name' => ['required'],
+            'size' => ['required', 'integer', ['min', 1], 0]
+        ]);
     }
 
     public function show(Request $request, Response $response, string $id) : Response
@@ -32,6 +38,16 @@ class Product
     {
         $body = $request->getParsedBody();
 
+        $this->validator = $this->validator->withData($body);
+
+        if (! $this->validator->validate()) {
+            $response->getBody()
+                        ->write(json_encode($this->validator->errors()));
+                
+                return $response->withStatus(422);
+
+        }
+
         $id = $this->repository->create($body);
 
         $body = json_encode([
@@ -41,8 +57,50 @@ class Product
 
         $response->getBody()->write($body);
 
+        return $response->withStatus(201);
+    }
+
+     public function update(Request $request, Response $response, string $id) : Response
+    {
+        $body = $request->getParsedBody();
+
+        $this->validator = $this->validator->withData($body);
+
+        if (! $this->validator->validate()) {
+            $response->getBody()
+                        ->write(json_encode($this->validator->errors()));
+                
+                return $response->withStatus(422);
+
+        }
+
+        $rows = $this->repository->update((int)$id, $body);
+
+        $body = json_encode([
+            'message' => 'Product updates',
+            'rows' => $rows
+        ]);
+
+        $response->getBody()->write($body);
+
         return $response;
     }
+
+    public function delete(Response $response, Request $request, string $id) : Response
+    {
+        $rows = $this->repository->delete($id);
+
+        $body = json_encode([
+            'message' => 'Product deleted',
+            'rows' => $rows
+        ]);
+
+        $response->getBody()->write($body);
+
+        return $response;
+
+    }
+    
 
 }
 

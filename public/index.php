@@ -43,6 +43,10 @@ $app->get('/api/products/{id:[0-9]+}', App\Controllers\Product::class . ':show')
 
 $app->post('/api/products', [App\Controllers\Product::class, 'create']);
 
+$app->patch('/api/products/{id:[0-9]+}', App\Controllers\Product::class . ':update')
+    ->add(App\Middleware\GetProduct::class);
+
+
 
 $app->run();
 
