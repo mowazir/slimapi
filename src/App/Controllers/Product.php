@@ -17,7 +17,7 @@ class Product
     {
         $this->validator->mapFieldsRules([
             'name' => ['required'],
-            'size' => ['required', 'integer', ['min', 1], 0]
+            'size' => ['required', 'integer', ['min', 1]]
         ]);
     }
 
@@ -86,7 +86,7 @@ class Product
         return $response;
     }
 
-    public function delete(Response $response, Request $request, string $id) : Response
+    public function delete(Request $request, Response $response, string $id) : Response
     {
         $rows = $this->repository->delete($id);
 
@@ -100,7 +100,7 @@ class Product
         return $response;
 
     }
-    
+
 
 }
 

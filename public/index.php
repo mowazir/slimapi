@@ -2,13 +2,16 @@
 
 declare(strict_types=1);
 
-use App\Repositories\ProductRepository;
+use App\Controllers\Product;
+use App\Controllers\ProductIndex;
+use App\Middleware\AddJsonResponseHeader;
+use App\Middleware\GetProduct;
 use DI\ContainerBuilder;
-use Psr\Http\Message\ResponseInterface as Response;
-use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Factory\AppFactory;
 use Slim\Handlers\Strategies\RequestResponseArgs;
-use App\Middleware\AddJsonResponseHeader;
+use Slim\Routing\RouteCollectorProxy;
+use App\Middleware\RequireAPIkey;
+
 
 define('APP_ROOT', dirname(__DIR__));
 
@@ -36,17 +39,22 @@ $error_handler->forceContentType('application/json');
 
 $app->add(new AddJsonResponseHeader);
 
-$app->get('/api/products', App\Controllers\ProductIndex::class);
+$app->group('/api', function(RouteCollectorProxy $group) {
 
-$app->get('/api/products/{id:[0-9]+}', App\Controllers\Product::class . ':show')
-    ->add(App\Middleware\GetProduct::class);
+    $group->get('/products', ProductIndex::class);
 
-$app->post('/api/products', [App\Controllers\Product::class, 'create']);
+    $group->post('/products', [Product::class, 'create']);
 
-$app->patch('/api/products/{id:[0-9]+}', App\Controllers\Product::class . ':update')
-    ->add(App\Middleware\GetProduct::class);
+    $group->group('', function(RouteCollectorProxy $group) {
+            $group->get('/products/{id:[0-9]+}', Product::class . ':show');
 
+            $group->patch('/products/{id:[0-9]+}', Product::class . ':update');
 
+            $group->delete('/products/{id:[0-9]+}', [Product::class, 'delete']);
+           
+    }) ->add(GetProduct::class);
+
+})->add(RequireAPIkey::class);
 
 $app->run();
 
