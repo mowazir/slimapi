@@ -2,15 +2,10 @@
 
 declare(strict_types=1);
 
-use App\Controllers\Product;
-use App\Controllers\ProductIndex;
 use App\Middleware\AddJsonResponseHeader;
-use App\Middleware\GetProduct;
 use DI\ContainerBuilder;
 use Slim\Factory\AppFactory;
 use Slim\Handlers\Strategies\RequestResponseArgs;
-use Slim\Routing\RouteCollectorProxy;
-use App\Middleware\RequireAPIkey;
 
 
 define('APP_ROOT', dirname(__DIR__));
@@ -39,22 +34,8 @@ $error_handler->forceContentType('application/json');
 
 $app->add(new AddJsonResponseHeader);
 
-$app->group('/api', function(RouteCollectorProxy $group) {
+require_once APP_ROOT . '/config/routes.php';
 
-    $group->get('/products', ProductIndex::class);
-
-    $group->post('/products', [Product::class, 'create']);
-
-    $group->group('', function(RouteCollectorProxy $group) {
-            $group->get('/products/{id:[0-9]+}', Product::class . ':show');
-
-            $group->patch('/products/{id:[0-9]+}', Product::class . ':update');
-
-            $group->delete('/products/{id:[0-9]+}', [Product::class, 'delete']);
-           
-    }) ->add(GetProduct::class);
-
-})->add(RequireAPIkey::class);
 
 $app->run();
 

@@ -19,15 +19,29 @@ class RequireAPIkey
 
     public function __invoke(Request $request, RequestHandler $handler) : Response
     {
-        $params = $request->getQueryParams();
+        //$params = $request->getQueryParams(); //passong query string
+        
+      //  if (! array_key_exists('api-key', $params)) {
+           if(! $request->hasHeader('X-API-Key')) { //using req header
 
-        if (! array_key_exists('api-key', $params)) {
             $response = $this->factory->createResponse();
 
             $response->getBody()
                      ->write(json_encode('api-key missing from request'));
 
-            return $response->withStatus(400);
+            return $response->withStatus(400); //for bad request
+
+        }
+
+        // if ($params['api-key'] !== 'abc123') {
+           if ($request->getHeaderLine('X-API-Key') !== 'abc123') {
+            
+           $response = $this->factory->createResponse();
+
+           $response->getBody()
+                     ->write(json_encode('invalid API key'));
+
+            return $response->withStatus(401); //unauthorised request
 
         }
 
