@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Middleware\AddJsonResponseHeader;
 use DI\ContainerBuilder;
 use Slim\Factory\AppFactory;
 use Slim\Handlers\Strategies\RequestResponseArgs;
@@ -26,18 +25,10 @@ $collector->setDefaultInvocationStrategy(new RequestResponseArgs);
 
 $app->addBodyParsingMiddleware();
 
-$error_middleware = $app->addErrorMiddleware(true, true, true);
-
-$error_handler = $error_middleware->getDefaultErrorHandler();
-
-$error_handler->forceContentType('application/json');
-
-$app->add(new AddJsonResponseHeader);
+$app->addErrorMiddleware(true, true, true);
 
 require_once APP_ROOT . '/config/routes.php';
 
-
 $app->run();
-
 
 

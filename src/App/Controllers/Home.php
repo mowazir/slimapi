@@ -6,20 +6,19 @@ namespace App\Controllers;
 
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
-use App\Repositories\ProductRepository;
 
 
-class ProductIndex
+class Home
 {
 
-    public function __construct(private ProductRepository $repository)
+    public function __construct( )
     {
     }
+    
     public function __invoke(Request $request, Response $response) : Response
     {
-        $data = $this->repository->getAll();
 
-        $body = json_encode($data);
+        $body = "Hello world";
 
         $response->getBody()->write($body);
 

@@ -2,12 +2,17 @@
 
 declare(strict_types=1);
 
-use Slim\Routing\RouteCollectorProxy;
-use App\Middleware\RequireAPIkey;
+use App\Controllers\Home;
 use App\Controllers\Product;
 use App\Controllers\ProductIndex;
+use App\Middleware\AddJsonResponseHeader;
 use App\Middleware\GetProduct;
+use App\Middleware\RequireAPIkey;
+use Slim\Routing\RouteCollectorProxy;
 
+
+
+$app->get('/', Home::class);
 
 $app->group('/api', function(RouteCollectorProxy $group) {
 
@@ -24,6 +29,8 @@ $app->group('/api', function(RouteCollectorProxy $group) {
            
     }) ->add(GetProduct::class);
 
-})->add(RequireAPIkey::class);
+})->add(RequireAPIkey::class)
+  ->add(new AddJsonResponseHeader); // you can use both as class constant or object
+  
 
 
