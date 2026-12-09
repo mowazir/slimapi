@@ -1,6 +1,8 @@
 <?php
 
 use App\Database;
+use Slim\Views\PhpRenderer;
+
 
 return [
     Database::class => function() {
@@ -10,6 +12,19 @@ return [
                             user: 'root',
                             password: '');
 
+    },
+
+    PhpRenderer::class=> function() {
+
+        // return new PhpRenderer(__DIR__ . '/../views'); // or
+
+        $renderer = new PhpRenderer(__DIR__ . '/../views');
+
+        $renderer->setLayout('layout.php');
+
+        return $renderer;
+
+         
     }
     
 ];

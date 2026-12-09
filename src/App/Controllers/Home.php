@@ -6,23 +6,21 @@ namespace App\Controllers;
 
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use Slim\Views\PhpRenderer;
 
 
 class Home
 {
 
-    public function __construct( )
+    public function __construct( private PhpRenderer $view)
     {
     }
-    
+
     public function __invoke(Request $request, Response $response) : Response
     {
 
-        $body = "Hello world";
+        return $this->view->render($response, 'home.php');
 
-        $response->getBody()->write($body);
-
-        return $response;
 
     }
 
