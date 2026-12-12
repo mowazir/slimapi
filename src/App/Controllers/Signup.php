@@ -7,22 +7,36 @@ namespace App\Controllers;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\PhpRenderer;
-
+use Valitron\Validator;
 
 class Signup
 {
 
-    public function __construct( private PhpRenderer $view)
+    public function __construct( private PhpRenderer $view,
+                                 private Validator $validator)
     {
+        $this->validator->mapFieldsRules([
+            'name' => ['required'],
+            'email' => ['required', 'email'],
+            'password' => ['required', ['lengthMin', 5]],
+            'pass_confirm' => ['required', ['equals', 'password']]
+        ]);
+        
     }
 
-    public function __invoke(Request $request, Response $response) : Response
+    public function new(Request $request, Response $response) : Response
     {
-
         return $this->view->render($response, 'signup.php');
+    }
 
+    public function create(Request $request, Response $response) : Response
+    {
+        $data = $request->getParsedBody();
+
+        print_r($data);
 
     }
+
 
 }
 

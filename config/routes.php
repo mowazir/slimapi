@@ -13,7 +13,11 @@ use Slim\Routing\RouteCollectorProxy;
 
 
 $app->get('/', Home::class);
+
 $app->get('/signup', Signup::class);
+
+$app->post('/signup', [Signup::class, 'create']);
+
 
 $app->group('/api', function(RouteCollectorProxy $group) {
 
