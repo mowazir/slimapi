@@ -21,7 +21,7 @@ class Signup
             'password' => ['required', ['lengthMin', 5]],
             'pass_confirm' => ['required', ['equals', 'password']]
         ]);
-        
+
     }
 
     public function new(Request $request, Response $response) : Response
@@ -33,7 +33,24 @@ class Signup
     {
         $data = $request->getParsedBody();
 
+        $this->validator = $this->validator->withData($data);
+
+        if (! $this->validator->validate()) {
+            return $this->view->render($response, 'signup.php', [
+                'errors' => $this->validator->errors(),
+                'data' => $data
+            ]);
+        }
+
+        $data['password_hash'] = password_hash($data['password'], PASSWORD_DEFAULT);
+
+        $api_key = bin2hex(random_bytes(16));
+
+        $data['api_key'] = $api_key;
+
         print_r($data);
+
+        return $response;
 
     }
 
