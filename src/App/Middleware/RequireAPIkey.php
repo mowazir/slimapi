@@ -8,13 +8,14 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Server\RequestHandlerInterface as RequestHandler;
 use Slim\Psr7\Factory\ResponseFactory;
+use App\Repositories\UserRepository;
 
 
 class RequireAPIkey
 {
-    public function __construct(private ResponseFactory $factory)
+    public function __construct(private ResponseFactory $factory,
+    private UserRepository $repository)
     {
-       
     }
 
     public function __invoke(Request $request, RequestHandler $handler) : Response
@@ -34,8 +35,13 @@ class RequireAPIkey
         }
 
         // if ($params['api-key'] !== 'abc123') {
-           if ($request->getHeaderLine('X-API-Key') !== 'abc123') {
+           $api_key = $request->getHeaderLine('X-API-Key');
             
+           $api_key_hash = hash_hmac('sha256', $api_key, $_ENV['HASH_API_KEY']);
+
+           $user = $this->repository->find('api_key_hash', $api_key_hash);
+
+           if($user === false) {
            $response = $this->factory->createResponse();
 
            $response->getBody()

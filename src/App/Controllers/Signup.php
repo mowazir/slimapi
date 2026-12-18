@@ -8,12 +8,14 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\PhpRenderer;
 use Valitron\Validator;
+use App\Repositories\UserRepository;
 
 class Signup
 {
 
     public function __construct( private PhpRenderer $view,
-                                 private Validator $validator)
+                                 private Validator $validator,
+                                 private UserRepository $repository)
     {
         $this->validator->mapFieldsRules([
             'name' => ['required'],
@@ -46,9 +48,13 @@ class Signup
 
         $api_key = bin2hex(random_bytes(16));
 
-        $data['api_key'] = $api_key;
+        $data['api_key'] = '';
 
-        print_r($data);
+        $data['api_key_hash'] = hash_hmac('sha256', $api_key, $_ENV['HASH_SECRET_KEY']);
+
+        $response->getBody()->write("apikey: $api_key");
+
+        $this->repository->create($data);
 
         return $response;
 

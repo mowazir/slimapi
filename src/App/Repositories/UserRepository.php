@@ -31,6 +31,23 @@ class UserRepository
 
     }
 
+    public function find(string $column, $value)
+    {
+        $sql = "SELECT *
+                FROM user
+                WHERE $column = :value";
+
+        $pdo =$this->database->getConnection();
+
+        $stmt =  $pdo->prepare($sql);
+
+        $stmt->bindValue(':value', $value);
+
+        $stmt->execute();
+
+        return $stmt->fetch();
+
+    }
     
 
 

@@ -10,14 +10,23 @@ use App\Middleware\AddJsonResponseHeader;
 use App\Middleware\GetProduct;
 use App\Middleware\RequireAPIkey;
 use Slim\Routing\RouteCollectorProxy;
+use App\Controllers\Login;
+use App\Middleware\ActivateSession;
 
 
-$app->get('/', Home::class);
+$app->group('', function (RouteCollectorProxy $group) {
 
-$app->get('/signup', Signup::class);
+    $group->get('/', Home::class);
 
-$app->post('/signup', [Signup::class, 'create']);
+    $group->get('/signup', Signup::class);
 
+    $group->post('/signup', [Signup::class, 'create']);
+
+    $group->get('/login', [Login::class, 'new']);
+
+    $group->post('/login', [Login::class, 'create']);
+
+})->add(ActivateSession::class);
 
 $app->group('/api', function(RouteCollectorProxy $group) {
 
