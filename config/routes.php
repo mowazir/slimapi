@@ -12,7 +12,8 @@ use App\Middleware\RequireAPIkey;
 use Slim\Routing\RouteCollectorProxy;
 use App\Controllers\Login;
 use App\Middleware\ActivateSession;
-
+use App\Controllers\Profile;
+use App\Middleware\RequireLogin;
 
 $app->group('', function (RouteCollectorProxy $group) {
 
@@ -25,6 +26,11 @@ $app->group('', function (RouteCollectorProxy $group) {
     $group->get('/login', [Login::class, 'new']);
 
     $group->post('/login', [Login::class, 'create']);
+
+    $group->get('/logout', [Login::class, 'destroy']);
+
+    $group->post('/profile', [Profile::class, 'show'])
+     ->add(RequireLogin::class);
 
 })->add(ActivateSession::class);
 
