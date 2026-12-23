@@ -8,7 +8,8 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\PhpRenderer;
 use App\Repositories\UserRepository;
-
+use Defuse\Crypto\Key;
+use Defuse\Crypto\Crypto;
 
 class Profile
 {
@@ -19,12 +20,20 @@ class Profile
 
     public function new(Request $request, Response $response) : Response
     {
-        return $this->view->render($response, 'profile.php');
+        $user = $request->getAttribute('user');
+
+        $encryption_key = Key::loadFromAsciiSafeString($_ENV['ENCRYPTION_KEY']);
+
+        $api_key = Crypto::decrypt($user['api_key'], $encryption_key);
+
+        return $this->view->render($response, 'profile.php', [
+            'api_key' => $api_key
+        ]);
+
+
     }
 
              
-    }
-
-
 }
+
 

@@ -9,6 +9,8 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\PhpRenderer;
 use Valitron\Validator;
 use App\Repositories\UserRepository;
+use Defuse\Crypto\Key;
+use Defuse\Crypto\Crypto;
 
 class Signup
 {
@@ -24,6 +26,11 @@ class Signup
             'pass_confirm' => ['required', ['equals', 'password']]
         ]);
 
+        $this->validator->rule(function($field, $value, $params, $fields) {
+
+        return $this->repository->find('email', $value) === false;
+
+        }, 'email')->message('{field} is already taken');
     }
 
     public function new(Request $request, Response $response) : Response
@@ -48,18 +55,23 @@ class Signup
 
         $api_key = bin2hex(random_bytes(16));
 
-        $data['api_key'] = '';
+        $encryption_key = Key::loadFromAsciiSafeString($_ENV['ENCRYTPION_KEY']);
+
+        $data['api_key'] = Crypto::encrypt($api_key, $encryption_key);
 
         $data['api_key_hash'] = hash_hmac('sha256', $api_key, $_ENV['HASH_SECRET_KEY']);
 
-        $response->getBody()->write("apikey: $api_key");
-
         $this->repository->create($data);
 
-        return $response;
+        return $response->withHeader('Location', '/signup/success')->withStatus(302);
 
     }
 
+    public function success(Request $request, Response $response) : Response
+    {
+        return $this->view->render($response, 'signup-success.php');
+
+    }
 
 }
 

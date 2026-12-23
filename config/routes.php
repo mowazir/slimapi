@@ -23,6 +23,8 @@ $app->group('', function (RouteCollectorProxy $group) {
 
     $group->post('/signup', [Signup::class, 'create']);
 
+    $group->get('/signup/success', [Signup::class, 'success']);
+
     $group->get('/login', [Login::class, 'new']);
 
     $group->post('/login', [Login::class, 'create']);

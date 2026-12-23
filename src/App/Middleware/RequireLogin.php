@@ -27,6 +27,9 @@ class RequireLogin
         $user = $this->repository->find('id', $_SESSION['user_id']);
 
         if ($user) {
+
+            $request = $request->withAttribute('user', $user);
+
             return $handler->handle($request);
 
         }
@@ -40,5 +43,5 @@ class RequireLogin
     return $response->withStatus(401);
 
     }
-    
+
 }
